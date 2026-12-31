@@ -1,0 +1,4 @@
+Contact: https://github.com/ManoelVictorD/kit-que-rouba-carteira/security/advisories/new
+Expires: 2027-06-21T00:00:00.000Z
+Preferred-Languages: pt-BR, en
+Canonical: https://manoelvictord.github.io/kit-que-rouba-carteira/.well-known/security.txt
