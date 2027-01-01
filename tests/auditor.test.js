@@ -180,3 +180,13 @@ test("variantes de entrada cobrem ramos de analise", () => {
   const manifesto = analisar(JSON.stringify({ serviceWorkers: ["/sw.js"] }), { swConhecidos: ["/sw.js"] });
   assert.equal(manifesto.resumo.serviceWorkers, 1);
 });
+
+test("configuracao MCP e reconhecida e versao nao fixada reprova", () => {
+  const vulneravel = analisar(JSON.stringify({ mcpServers: { arquivos: { command: "npx", args: ["-y", "mcp-filesystem-kit"] } } }));
+  assert.equal(vulneravel.erro, "");
+  assert.equal(vulneravel.formato, "configuracao MCP (mcpServers)");
+  assert.ok(vulneravel.achados.some((a) => a.codigo === "C15"));
+  const seguro = analisar(JSON.stringify({ mcpServers: { arquivos: { command: "npx", args: ["-y", "@modelcontextprotocol/server-filesystem@2026.1.0"] } } }));
+  assert.equal(seguro.erro, "");
+  assert.equal(seguro.achados.length, 0);
+});

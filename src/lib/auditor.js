@@ -112,6 +112,19 @@ export function extrairPackageJson(raiz) {
   return itens;
 }
 
+export function extrairMcpServers(raiz) {
+  const itens = [];
+  for (const [apelido, infoBruta] of Object.entries(objeto(objeto(raiz).mcpServers))) {
+    const info = objeto(infoBruta);
+    const comando = texto(info.command);
+    const args = Array.isArray(info.args) ? info.args.filter((a) => typeof a === "string") : [];
+    const pacote = [...args].reverse().find((a) => !a.startsWith("-")) || apelido;
+    const fixada = /@\d+\.\d+\.\d+/.test(pacote) || /==\d+\.\d+\.\d+/.test(pacote);
+    itens.push({ tipo: "servidor-mcp", nome: pacote, faixa: fixada ? "versao fixada" : "sem versao fixada", origem: comando || "comando nao publicado", integrity: "" });
+  }
+  return itens;
+}
+
 export function extrairLockTexto(bruto) {
   const itens = [];
   for (const m of bruto.matchAll(/resolved\s+"([^"]+)"/g)) {
@@ -209,9 +222,9 @@ export function auditarItens(itens, contexto = {}) {
         out.push(achado("C08", "medio", item.nome, "Pacote resolvido fora do registro conhecido", `O destino ${hostResolvido} não é registro npm conhecido nem CDN listado; pode ser registro privado legítimo, mas precisa de dono declarado.`, "Declare o registro privado no .npmrc do projeto e mantenha integridade no lockfile."));
       }
     }
-    if (item.tipo === "dependencia-declarada") {
+    if (item.tipo === "dependencia-declarada" || item.tipo === "servidor-mcp") {
       const faixa = item.faixa || "";
-      if (/^(\*|latest|x)$/i.test(faixa) || /^https?:\/\//i.test(faixa) || (/^git\+/.test(faixa) && !/#[0-9a-f]{40}/i.test(faixa))) {
+      if (faixa === "sem versao fixada" || /^(\*|latest|x)$/i.test(faixa) || /^https?:\/\//i.test(faixa) || (/^git\+/.test(faixa) && !/#[0-9a-f]{40}/i.test(faixa))) {
         out.push(achado("C15", "alto", `${item.nome}@${faixa}`, "Dependência declarada sem fixação", "Faixa aberta, tarball por URL ou git sem commit faz a próxima instalação trazer código não revisado.", "Fixe versão exata ou faixa estreita com lockfile versionado e integridade conferida no CI."));
       }
     }
@@ -271,14 +284,15 @@ export function analisar(entrada, opcoes = {}) {
       const json = JSON.parse(aparado);
       const lock = extrairLockJson(json);
       const declaradas = extrairPackageJson(json);
-      itens = [...lock, ...declaradas];
-      formato = lock.length ? "lockfile JSON" : "package.json";
+      const servidores = extrairMcpServers(json);
+      itens = [...lock, ...declaradas, ...servidores];
+      formato = servidores.length ? "configuracao MCP (mcpServers)" : lock.length ? "lockfile JSON" : "package.json";
       if (Array.isArray(json)) formato = "json";
       if (!itens.length && Array.isArray(objeto(json).serviceWorkers)) {
         itens = objeto(json).serviceWorkers.map((s) => ({ tipo: "service-worker", nome: texto(objeto(s).scriptURL) || texto(s), origem: hostDeUrl(texto(objeto(s).scriptURL) || texto(s)) || "mesma origem", opcoes: "" }));
         formato = "registro de service workers";
       }
-      if (!itens.length) return { ...vazio, erro: "JSON válido, mas não reconheci lockfile, package.json nem registro de service workers." };
+      if (!itens.length) return { ...vazio, erro: "JSON válido, mas não reconheci lockfile, package.json, configuracao MCP nem registro de service workers." };
     } catch {
       return { ...vazio, erro: "Texto começa como JSON, mas não fecha: confira se faltou uma chave de fechamento no fim do arquivo colado e cole o arquivo inteiro de novo." };
     }
@@ -318,7 +332,7 @@ export function analisar(entrada, opcoes = {}) {
     roteiro: roteiroCorrecao(achados),
     resumo: {
       scripts: itens.filter((i) => ["script", "estilo", "preload", "import-dinâmico"].includes(i.tipo)).length,
-      pacotes: itens.filter((i) => ["pacote", "dependencia-declarada"].includes(i.tipo)).length,
+      pacotes: itens.filter((i) => ["pacote", "dependencia-declarada", "servidor-mcp"].includes(i.tipo)).length,
       serviceWorkers: itens.filter((i) => i.tipo === "service-worker").length,
       hosts,
     },

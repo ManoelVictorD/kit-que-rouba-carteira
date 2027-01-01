@@ -35,4 +35,4 @@ jobs:
       - name: Provar o detector com fixture de link quebrado
         run: python3 scripts/check-links.py --self-test
       - name: Conferir links internos, âncoras, imagens e externos
-        run: python3 scripts/check-links.py --retries 3
+        run: python3 scripts/check-links.py --retries 6

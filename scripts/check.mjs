@@ -22,7 +22,7 @@ const textos = listar(".").filter((f) => /\.(md|html|js|mjs|css|json|yml|txt)$/.
 for (const f of textos) {
   const conteudo = readFileSync(f, "utf8");
   if (conteudo.includes("\u2014")) { ok(false, `travessao em ${f}`); }
-  if (/ponte-aberta|mcpServers|Prism Coder/i.test(conteudo)) { ok(false, `residuo de outro projeto em ${f}`); }
+  if (/ponte-aberta|Prism Coder/i.test(conteudo)) { ok(false, `residuo de outro projeto em ${f}`); }
 }
 ok(true, "varredura de travessao e residuo concluida");
 const main = readFileSync("src/main.js", "utf8");

@@ -18,7 +18,7 @@ jobs:
       - name: Site publicado responde 200 com o titulo
         run: |
           corpo=$(curl -s --max-time 30 https://manoelvictord.github.io/kit-que-rouba-carteira/)
-          echo "$corpo" | grep -q "CDN Sem Assinatura" || { echo "Titulo nao encontrado"; exit 1; }
+          echo "$corpo" | grep -q "Kit Que Rouba Carteira" || { echo "Titulo nao encontrado"; exit 1; }
           curl -s -o /dev/null -w "%{http_code}" --max-time 30 https://manoelvictord.github.io/kit-que-rouba-carteira/.well-known/security.txt | grep -q 200
           echo "Pages e security.txt no ar."
       - name: Abrir issue de alerta se falhar
