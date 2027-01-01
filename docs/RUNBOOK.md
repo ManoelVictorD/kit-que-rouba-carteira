@@ -1,38 +1,30 @@
-# Runbook de operacao
+# Runbook do auditor de pacotes falsos MCP
 
-Operacao do kit-que-rouba-carteira: pagina estatica no GitHub Pages, CLI
-local e nenhum servico operado com dado de usuario.
+## Subida
+Vitrine pelo Pages e CLI local a partir do mesmo nucleo `src/lib/auditor.js`.
+Antes de publicar, `npm test` e o exemplo pronto precisam apontar os oito
+pacotes mcp-*-kit conhecidos sem buscar nenhuma URL e sem executar o material
+colado. Lista nova de pacote falso entra com fonte e data, nunca por boato.
 
-## Sinais
+## Saude
+Uptime horario da pagina e do security.txt. Saude do auditor e a lista
+continuar valendo: pacote removido do registro continua em espelho, entao
+achado antigo nao some so porque o registro limpou. Frescor vencido pede
+reconferencia da fonte antes de qualquer texto de tudo limpo.
 
-- Uptime horario em `.github/workflows/uptime.yml`: falha abre issue de
-  alerta e a recuperacao fecha o ciclo.
-- SLO numerico em `docs/SLO.md` e plano em `INCIDENT-RESPONSE.md`.
-- security.txt publicado em `public/.well-known/security.txt`.
+## Diagnostico de achado errado
+Falso positivo: confira se o nome casa por semelhanca ou se e o pacote
+legitimo com escopo diferente. Falso negativo: o lockfile pode trazer o nome
+com versao travada em outro caminho; reproduza com o trecho minimo em teste,
+sem instalar o pacote suspeito em maquina nenhuma.
 
-## Resposta
+## Rollback
+Reverter o commit da lista ou da regra e republicar a vitrine anterior. Se um
+pacote sair da lista por engano, o rollback restaura o alerta no mesmo dia e
+o CHANGELOG registra o intervalo em que a pagina ficou sem aquele nome.
 
-1. Confirmar o alcance: Pages, repositorio, dependencias ou workflows.
-2. Conter: reverter o commit pelo historico, desativar o workflow
-   afetado e rotacionar segredo exposto antes de qualquer outra coisa.
-3. Rollback: republicar a versao anterior da pagina; o drill de
-   rollback roda no CI com RTO medido (job Drill de rollback).
-4. Corrigir na mesma passada, com teste que reproduz o problema.
-5. Re-verificar CI no HEAD, Pages ao vivo e alertas abertos.
-6. Registrar o ocorrido no CHANGELOG com data e causa.
-
-## Release
-
-Tag SemVer dispara `.github/workflows/release.yml` com SBOM SPDX e
-atestacao de proveniencia. Correcao de release publicada sai em versao
-nova, nunca reescrevendo a tag.
-
-## Postmortem sem culpa (ESP-10, 2026-12-23)
-
-Incidente relevante fechado ganha registro escrito neste repositorio:
-impacto, linha do tempo, causas contribuintes e acoes preventivas com
-dono e prazo, revisado antes de fechar. Sem apontar pessoa como causa:
-o sistema e que falhou. Fonte do criterio: Google SRE Book, capitulo
-15, Postmortem Culture, inserido no catalogo em 2026-12-22. Superficie
-operada aqui: pagina e CLI locais que analisam material colado, sem rede. A licao vira criterio, teste ou trava
-quando couber, e o registro fica ligado ao commit da correcao.
+## Escalacao e contatos
+Mantenedor: Manoel Victor Duarte. Carteira possivelmente exposta nao espera
+fila: o roteiro de resposta manda revogar chaves e mover fundos de carteira
+limpa antes de qualquer investigacao fina, e o contato de seguranca e o do
+SECURITY.md.
